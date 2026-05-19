@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/enterprise_support
     username: postgres
-    password: Seto391s
+    password: postgres
   jpa:
     hibernate:
       ddl-auto: update

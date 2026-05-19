@@ -49,6 +49,9 @@ cd "%EXEC_DIR%"
 
 :endDetectBaseDir
 
+for %%i in ("%MAVEN_PROJECTBASEDIR%") do set "MAVEN_PROJECTBASEDIR=%%~fsi"
+cd /d "%MAVEN_PROJECTBASEDIR%"
+
 if not "%JAVA_HOME%"=="" goto OkJHome
 for %%i in (java.exe) do set "JAVACMD=%%~$PATH:i"
 goto checkJCmd

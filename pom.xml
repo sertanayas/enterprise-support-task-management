@@ -19,6 +19,7 @@
 
     <properties>
         <java.version>17</java.version>
+        <start-class>com.enterprise.support.EnterpriseSupportTaskManagementApplication</start-class>
     </properties>
 
     <dependencies>
@@ -58,6 +59,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <mainClass>com.enterprise.support.EnterpriseSupportTaskManagementApplication</mainClass>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>
