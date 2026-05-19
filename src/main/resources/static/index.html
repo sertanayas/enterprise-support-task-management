@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Support</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">ES</div>
+            <div>
+                <div class="brand-name">Enterprise Support</div>
+                <div class="brand-subtitle">Helpdesk Admin</div>
+            </div>
+        </div>
+        <nav class="nav-list" aria-label="Main navigation">
+            <a href="#dashboard" class="nav-link active" data-route="dashboard">Dashboard</a>
+            <a href="#tickets" class="nav-link" data-route="tickets">Tickets</a>
+            <a href="#create" class="nav-link" data-route="create">Create Ticket</a>
+        </nav>
+    </aside>
+
+    <div class="main-shell">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Support Operations</p>
+                <h1 id="page-title">Dashboard</h1>
+            </div>
+            <button class="mobile-menu-button" id="mobile-menu-button" type="button">Menu</button>
+        </header>
+
+        <main class="content">
+            <section id="alert-region" class="alert-region" aria-live="polite"></section>
+            <section id="view-root"></section>
+        </main>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

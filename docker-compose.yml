@@ -1,0 +1,15 @@
+services:
+  enterprise-postgres:
+    image: postgres:18
+    container_name: enterprise-postgres
+    environment:
+      POSTGRES_DB: enterprise_support
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - enterprise-postgres-data:/var/lib/postgresql
+
+volumes:
+  enterprise-postgres-data:
