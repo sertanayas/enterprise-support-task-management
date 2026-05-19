@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: enterprise-support-task-management
+  datasource:
+    url: jdbc:postgresql://localhost:5432/enterprise_support
+    username: postgres
+    password: Seto391s
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: true
+
+server:
+  port: 8080
