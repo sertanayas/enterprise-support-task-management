@@ -282,23 +282,21 @@ If `changedById` is omitted, `createdById` is used for now because authenticatio
 
 ## 10. Screenshots
 
-Dashboard:
+### Dashboard
 
-```text
-Add dashboard screenshot here.
-```
+![Dashboard](screenshots/dashboard.png)
 
-Ticket list:
+### Ticket List
 
-```text
-Add ticket list screenshot here.
-```
+![Ticket List](screenshots/tickets.png)
 
-Ticket detail:
+### Ticket Detail
 
-```text
-Add ticket detail screenshot here.
-```
+![Ticket Detail](screenshots/ticket-detail.png)
+
+### Create Ticket
+
+![Create Ticket](screenshots/create-ticket.png)
 
 ## 11. What This Project Demonstrates
 
@@ -329,4 +327,4 @@ Add ticket detail screenshot here.
 
 Portfolio project for demonstrating enterprise Java Spring Boot development skills.
 
-Author: Add your name here.
+Author: Sertan Ayaş
