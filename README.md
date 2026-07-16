@@ -1,286 +1,91 @@
 # Enterprise Support & Task Management System
 
-## 1. Project Overview
+## Project Overview
 
-Enterprise Support & Task Management System is a portfolio project built to demonstrate enterprise-level Java Spring Boot application development skills for an Application Software Engineer role.
+Enterprise Support & Task Management System is a full-stack portfolio project that demonstrates how a centralized support workflow can be modeled with Java and Spring Boot. It brings tickets, responsibilities, priorities, comments, and status changes into one traceable application instead of leaving them scattered across email, chat, and informal task lists.
 
-The application provides a support/helpdesk workflow with ticket management, comments, status history tracking, dashboard metrics, PostgreSQL persistence, Docker Compose database setup, and a simple frontend admin dashboard.
+The project is intentionally scoped as a portfolio implementation. It demonstrates a coherent business workflow and layered backend design, but it is not presented as a production-ready enterprise product.
 
-## 2. Features
+## Business Problem
 
-- Dashboard summary metrics
-- Ticket CRUD operations
-- Ticket status update
-- Ticket priority management
-- Comment API
-- Ticket status history tracking
-- Seed data for roles, users, and departments
-- PostgreSQL 18 with Docker Compose
-- Frontend admin dashboard
-- Error handling and validation
-- RESTful API design
+Support requests often arrive through disconnected channels. Without a shared system, teams can lose ownership information, overlook urgent work, and struggle to reconstruct decisions or status changes.
 
-## 3. Tech Stack
+A useful support workflow needs a single source of truth for:
+
+- The request and its current status
+- Priority, department, requester, and assignee
+- Discussion associated with the request
+- A chronological record of status changes
+- Summary metrics for operational visibility
+
+## Solution
+
+This application provides a REST API and browser-based administration screen for managing the ticket lifecycle. PostgreSQL stores the domain data, Spring Boot exposes the business operations, and a lightweight HTML/CSS/TypeScript/JavaScript interface consumes the API.
+
+## Key Features
+
+- Create, list, view, update, and delete tickets
+- Manage ticket status (`OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`)
+- Manage ticket priority (`LOW`, `MEDIUM`, `HIGH`, `URGENT`)
+- Associate tickets with requesters, assignees, and departments
+- Add and list ticket comments
+- Record and display ticket status-change history
+- Display dashboard metrics for tickets, priorities, comments, departments, and users
+- Validate API request payloads and return consistent error responses
+- Seed development roles, departments, and users without duplicating existing records
+- Use a browser-based administration screen for dashboard and ticket workflows
+
+## Technology Stack
 
 - Java 17
-- Spring Boot
-- Spring Data JPA
+- Spring Boot 3.3.5
+- Spring Web and Spring Validation
+- Spring Data JPA / Hibernate
 - PostgreSQL 18
 - Docker Compose
-- HTML
-- CSS
-- TypeScript / JavaScript
 - Maven Wrapper
+- Lombok
+- HTML, CSS, TypeScript, and compiled JavaScript
 
-## 4. Architecture
+## System Architecture
 
-The backend follows a layered architecture:
-
-- Controller
-- Service
-- Repository
-- Entity
-- DTO
-- Mapper
-- Exception Handling
-- Config
-
-Request flow:
+The backend uses Controller–Service–Repository layers. DTOs define the external API contract, mappers translate entities to response models, and a global exception handler centralizes API error responses.
 
 ```text
-Controller -> Service -> Repository -> Database
+Browser administration screen
+             |
+             v
+REST Controller -> Service -> Repository -> PostgreSQL
+       |             |
+       v             v
+ DTO + Validation  Business rules
+       |
+       v
+Global exception handling
 ```
 
-Controllers expose REST endpoints, services contain business logic, repositories handle persistence, and DTOs keep API request/response models separate from JPA entities.
+The frontend is served as static content by the same Spring Boot application and calls the `/api` endpoints with `fetch`.
 
-## 5. Project Structure
+## Main Data Entities
 
-```text
-enterprise-support-task-management
-|-- docker-compose.yml
-|-- pom.xml
-|-- mvnw
-|-- mvnw.cmd
-|-- README.md
-|-- src
-    |-- main
-        |-- java
-        |   |-- com.enterprise.support
-        |       |-- config
-        |       |-- controller
-        |       |-- dto
-        |       |-- entity
-        |       |-- exception
-        |       |-- mapper
-        |       |-- repository
-        |       |-- service
-        |-- resources
-            |-- application.yml
-            |-- static
-                |-- index.html
-                |-- styles.css
-                |-- app.ts
-                |-- app.js
-```
+- **Ticket:** request details, status, priority, requester, assignee, department, and lifecycle timestamps
+- **Comment:** a user-authored discussion entry associated with a ticket
+- **TicketStatusHistory:** previous and new status, the user responsible for the change, an optional note, and timestamp
+- **User:** development user record associated with a department and roles
+- **Role:** one of `ADMIN`, `SUPPORT_AGENT`, or `USER`
+- **Department:** organizational ownership grouping for users and tickets
 
-## 6. Database & Seed Data
+## Application Workflow
 
-The project uses PostgreSQL 18.
+1. A user creates a ticket with a title, description, requester, optional assignee and department, status, and priority.
+2. The ticket appears in the shared ticket list and contributes to dashboard metrics.
+3. An operator opens the ticket detail screen to update its ownership, priority, content, or status.
+4. When the status changes, the application stores a history record with the responsible user and optional note.
+5. Users add comments to keep ticket-specific discussion in the same traceable record.
 
-Database configuration:
+Because authentication is not implemented, the current UI uses development user IDs to identify requesters, assignees, comment authors, and status-change actors.
 
-```text
-database: enterprise_support
-username: postgres
-password: postgres
-port: 5432
-```
-
-Seed data is inserted on application startup if it does not already exist.
-
-Seeded roles:
-
-- `ADMIN`
-- `SUPPORT_AGENT`
-- `USER`
-
-Seeded departments:
-
-- `IT Support`
-- `Software`
-
-Seeded users:
-
-- `admin@example.com` with role `ADMIN`
-- `agent@example.com` with role `SUPPORT_AGENT`
-- `user@example.com` with role `USER`
-
-Authentication is not implemented yet. These users are development seed records for testing API workflows.
-
-## 7. How to Run
-
-### Prerequisites
-
-- Java 17 or newer
-- Docker Desktop
-- Windows PowerShell
-
-Maven does not need to be installed globally because the project includes Maven Wrapper.
-
-### Start PostgreSQL With Docker Compose
-
-```powershell
-docker compose up -d
-```
-
-This starts a PostgreSQL container named `enterprise-postgres` with a persistent volume named `enterprise-postgres-data`.
-
-To stop PostgreSQL:
-
-```powershell
-docker compose down
-```
-
-To stop PostgreSQL and remove the database volume:
-
-```powershell
-docker compose down -v
-```
-
-### Run Spring Boot Backend
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-If port `8080` is already in use, update `server.port` in:
-
-```text
-src/main/resources/application.yml
-```
-
-### Open Frontend
-
-After the backend starts, open:
-
-```text
-http://localhost:8080
-```
-
-The frontend is served by Spring Boot from:
-
-```text
-src/main/resources/static
-```
-
-## 8. API Endpoints
-
-### Dashboard
-
-```text
-GET /api/dashboard/summary
-```
-
-Returns summary metrics:
-
-- `totalTickets`
-- `openTickets`
-- `inProgressTickets`
-- `resolvedTickets`
-- `closedTickets`
-- `highPriorityTickets`
-- `urgentPriorityTickets`
-- `totalComments`
-- `totalDepartments`
-- `totalUsers`
-
-### Tickets
-
-```text
-POST   /api/tickets
-GET    /api/tickets
-GET    /api/tickets/{id}
-PUT    /api/tickets/{id}
-DELETE /api/tickets/{id}
-```
-
-Valid `TicketStatus` values:
-
-- `OPEN`
-- `IN_PROGRESS`
-- `RESOLVED`
-- `CLOSED`
-
-Valid `TicketPriority` values:
-
-- `LOW`
-- `MEDIUM`
-- `HIGH`
-- `URGENT`
-
-### Comments
-
-```text
-POST /api/tickets/{ticketId}/comments
-GET  /api/tickets/{ticketId}/comments
-```
-
-### Status History
-
-```text
-GET /api/tickets/{ticketId}/history
-```
-
-A status history record is created when a ticket status changes through:
-
-```text
-PUT /api/tickets/{id}
-```
-
-## 9. Example Request Bodies
-
-### Create Ticket
-
-```json
-{
-  "title": "Login page shows an error",
-  "description": "User receives an error message while signing in.",
-  "priority": "HIGH",
-  "status": "OPEN",
-  "departmentId": 1,
-  "createdById": 1,
-  "assignedToId": 2
-}
-```
-
-### Update Ticket Status
-
-```json
-{
-  "title": "Login page shows an updated error",
-  "description": "User receives an error message while signing in.",
-  "priority": "HIGH",
-  "status": "IN_PROGRESS",
-  "departmentId": 1,
-  "createdById": 1,
-  "assignedToId": 2,
-  "changedById": 2,
-  "statusChangeNote": "Agent started investigating the issue."
-}
-```
-
-If `changedById` is omitted, `createdById` is used for now because authentication is not implemented yet.
-
-### Add Comment
-
-```json
-{
-  "authorId": 2,
-  "content": "I checked the login logs and started investigating."
-}
-```
-
-## 10. Screenshots
+## Screenshots
 
 ### Dashboard
 
@@ -298,33 +103,149 @@ If `changedById` is omitted, `createdById` is used for now because authenticatio
 
 ![Create Ticket](screenshots/create-ticket.png)
 
-## 11. What This Project Demonstrates
+## Installation and Run Instructions
 
-- Building a Java 17 Spring Boot backend with clean layered architecture
-- Designing RESTful APIs with DTO-based request and response models
-- Using Spring Data JPA with PostgreSQL
-- Modeling relational data with users, roles, departments, tickets, comments, and history records
-- Implementing validation and global exception handling
-- Creating seed data safely without duplicates
-- Using Docker Compose for local database infrastructure
-- Building a simple admin dashboard with HTML, CSS, and TypeScript / JavaScript
-- Keeping the project runnable with Maven Wrapper
+### Prerequisites
 
-## 12. Future Improvements
+- Java 17 or newer
+- Docker Desktop with Docker Compose
+- Git
 
-- Add Spring Security authentication
-- Add role-based authorization
-- Add pagination and filtering for tickets
-- Add ticket assignment workflows
-- Add Redis caching
-- Add WebSocket notifications
-- Add automated tests
-- Add GitHub Actions CI
-- Dockerize the Spring Boot backend
-- Add API documentation with OpenAPI / Swagger
+Maven does not need to be installed globally; the repository includes Maven Wrapper scripts for Windows and Unix-like systems.
 
-## 13. Author
+### 1. Clone the repository
 
-Portfolio project for demonstrating enterprise Java Spring Boot development skills.
+```powershell
+git clone https://github.com/sertanayas/enterprise-support-task-management.git
+cd enterprise-support-task-management
+```
 
-Author: Sertan Ayaş
+### 2. Configure environment variables
+
+The application reads its database connection and server port from environment variables. Safe local-development defaults match `docker-compose.yml`, so no configuration is required for the standard Docker setup. The default `postgres` username and password are intended only for local development and must not be used in shared, staging, or production environments.
+
+| Variable | Local default | Purpose |
+| --- | --- | --- |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/enterprise_support` | JDBC connection URL |
+| `DB_USERNAME` | `postgres` | Database username |
+| `DB_PASSWORD` | `postgres` | Local development password |
+| `SERVER_PORT` | `8080` | HTTP server port |
+
+Copy `.env.example` to `.env` if you want a local reference. Its credentials deliberately match the local defaults so Docker Compose and Spring Boot can connect without extra tooling. Spring Boot does not load `.env` automatically; export the values in your shell or configure them in your IDE before starting the application. The real `.env` file is ignored by Git. Replace the example credentials for any environment beyond local development.
+
+PowerShell example:
+
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5432/enterprise_support"
+$env:DB_USERNAME = "postgres"
+$env:DB_PASSWORD = "postgres"
+$env:SERVER_PORT = "8080"
+```
+
+If you change the database credentials used by Docker Compose, keep the application variables and Compose variables aligned.
+
+### 3. Start PostgreSQL
+
+```powershell
+docker compose up -d
+```
+
+This starts `enterprise-postgres` and persists its data in a named Docker volume. Stop the container without removing its data with:
+
+```powershell
+docker compose down
+```
+
+### 4. Run the application
+
+Windows:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+macOS or Linux:
+
+```bash
+./mvnw spring-boot:run
+```
+
+Open [http://localhost:8080](http://localhost:8080). Use the configured `SERVER_PORT` instead if it differs from the default.
+
+### 5. Run verification commands
+
+```powershell
+.\mvnw.cmd test
+.\mvnw.cmd clean package
+docker compose config
+```
+
+## API Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/dashboard/summary` | Return dashboard summary metrics |
+| `POST` | `/api/tickets` | Create a ticket |
+| `GET` | `/api/tickets` | List all tickets |
+| `GET` | `/api/tickets/{id}` | Get one ticket |
+| `PUT` | `/api/tickets/{id}` | Update a ticket and record a status change when applicable |
+| `DELETE` | `/api/tickets/{id}` | Delete a ticket |
+| `POST` | `/api/tickets/{ticketId}/comments` | Add a ticket comment |
+| `GET` | `/api/tickets/{ticketId}/comments` | List ticket comments |
+| `GET` | `/api/tickets/{ticketId}/history` | List ticket status history |
+
+Example create-ticket request:
+
+```json
+{
+  "title": "Login page shows an error",
+  "description": "The user receives an error while signing in.",
+  "priority": "HIGH",
+  "status": "OPEN",
+  "departmentId": 1,
+  "createdById": 1,
+  "assignedToId": 2
+}
+```
+
+Example comment request:
+
+```json
+{
+  "authorId": 2,
+  "content": "I reviewed the logs and started investigating."
+}
+```
+
+When an update changes ticket status, `changedById` identifies the actor and `statusChangeNote` can capture context. Until authentication is introduced, the API falls back to `createdById` when `changedById` is omitted.
+
+## Current Limitations
+
+- Authentication and Spring Security are not implemented.
+- Roles exist as seed data, but role-based authorization is not enforced.
+- There are no automated test classes yet; the Maven test phase currently verifies compilation and reports no tests.
+- GitHub Actions or another continuous-integration pipeline is not configured.
+- Ticket listing does not provide pagination, filtering, or search.
+- User, role, and department management endpoints are outside the current scope.
+- Redis caching and WebSocket notifications are not implemented.
+- The backend is not containerized and no production deployment configuration is provided.
+- Development seed users contain placeholder credentials and must not be treated as production identities.
+- Hibernate schema updates and SQL logging are configured for local development, not production operations.
+
+## Future Improvements
+
+- Add Spring Security authentication and securely encoded credentials
+- Enforce role-based access for administrators, support agents, and requesters
+- Add unit, repository, and API integration tests
+- Add GitHub Actions for build and test verification
+- Add pagination, filtering, sorting, and search to ticket queries
+- Generate OpenAPI documentation
+- Add database migrations with Flyway or Liquibase
+- Containerize the backend and define environment-specific production configuration
+- Consider Redis caching and WebSocket notifications after validating a concrete operational need
+
+## Author
+
+**Sertan Ayaş**
+
+This repository is a portfolio project created to demonstrate business-oriented backend design, REST API development, relational data modeling, and a lightweight full-stack support workflow with Java and Spring Boot.
