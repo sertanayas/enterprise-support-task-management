@@ -12,3 +12,8 @@ Thumbs.db
 
 ### Logs ###
 *.log
+
+### Local environment ###
+.env
+.env.*
+!.env.example

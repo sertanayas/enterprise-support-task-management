@@ -3,9 +3,9 @@ services:
     image: postgres:18
     container_name: enterprise-postgres
     environment:
-      POSTGRES_DB: enterprise_support
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-enterprise_support}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
       - "5432:5432"
     volumes:
