@@ -122,7 +122,7 @@ cd enterprise-support-task-management
 
 ### 2. Configure environment variables
 
-The application reads its database connection and server port from environment variables. Safe local-development defaults match `docker-compose.yml`, so no configuration is required for the standard Docker setup.
+The application reads its database connection and server port from environment variables. Safe local-development defaults match `docker-compose.yml`, so no configuration is required for the standard Docker setup. The default `postgres` username and password are intended only for local development and must not be used in shared, staging, or production environments.
 
 | Variable | Local default | Purpose |
 | --- | --- | --- |
@@ -131,14 +131,14 @@ The application reads its database connection and server port from environment v
 | `DB_PASSWORD` | `postgres` | Local development password |
 | `SERVER_PORT` | `8080` | HTTP server port |
 
-Copy `.env.example` to `.env` if you want a local reference and change the values for your environment. Spring Boot does not load `.env` automatically; export the values in your shell or configure them in your IDE before starting the application. The real `.env` file is ignored by Git.
+Copy `.env.example` to `.env` if you want a local reference. Its credentials deliberately match the local defaults so Docker Compose and Spring Boot can connect without extra tooling. Spring Boot does not load `.env` automatically; export the values in your shell or configure them in your IDE before starting the application. The real `.env` file is ignored by Git. Replace the example credentials for any environment beyond local development.
 
 PowerShell example:
 
 ```powershell
 $env:DB_URL = "jdbc:postgresql://localhost:5432/enterprise_support"
 $env:DB_USERNAME = "postgres"
-$env:DB_PASSWORD = "choose-a-local-password"
+$env:DB_PASSWORD = "postgres"
 $env:SERVER_PORT = "8080"
 ```
 
